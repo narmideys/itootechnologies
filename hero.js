@@ -3,150 +3,100 @@
   if (!hero || hero.dataset.ready) return;
   hero.dataset.ready = "true";
 
-  const slides = [
-    {
-      title: "QAFI",
-      nextTitle: "Cybersecurity",
-      lead:
-        "Empowering Qatar’s financial ecosystem with blockchain, AI, digital identity, and advanced analytics.",
-      image: "./assets/qafi.jpg",
-      thumb: "./assets/cybersecurity.jpg",
-    },
-    {
-      title: "Cybersecurity",
-      nextTitle: "AI Consulting & Implementation Metaverse",
-      lead:
-        "Advisory, architecture, identity, and managed security protecting enterprises across complex multi-technology environments.",
-      image: "./assets/cybersecurity.jpg",
-      thumb: "./assets/artificial_intelligence.jpg",
-    },
-    {
-      title: "AI Consulting &amp;<br>Implementation Metaverse",
-      nextTitle: "Robotic Process Automation",
-      lead:
-        "Consulting and implementation that harness AI and Metaverse tech to create immersive experiences and unlock digital opportunity.",
-      image: "./assets/artificial_intelligence.jpg",
-      thumb: "./assets/robotics.jpg",
-    },
-    {
-      title: "Robotic Process<br>Automation",
-      nextTitle: "QAFI",
-      lead:
-        "Intelligent bots that cut errors, accelerate workflows, strengthen compliance, and drive measurable efficiency.",
-      image: "./assets/robotics.jpg",
-      thumb: "./assets/qafi.jpg",
-    },
-  ];
-
-  const activeImage = hero.querySelector(".kalli-hero__image--active");
-  const nextImage = hero.querySelector(".kalli-hero__image--next");
-  const title = hero.querySelector(".kalli-hero__title");
-  const lead = hero.querySelector(".kalli-hero__lead");
-  const nextTitle = hero.querySelector(".kalli-next__title");
-  const preview = hero.querySelector(".kalli-next__image");
+  const slides = Array.from(hero.querySelectorAll("[data-hero-slide]"));
+  const dots = Array.from(hero.querySelectorAll("[data-hero-tab]"));
+  const prevBtn = hero.querySelector("[data-hero-prev]");
+  const nextBtn = hero.querySelector("[data-hero-next]");
   const counter = hero.querySelector(".kalli-hero__counter");
-  const button = hero.querySelector(".kalli-next");
+  const bar = hero.querySelector(".kalli-hero__bar");
 
-  let index = 0;
-  let busy = false;
-  let autoplayTimer = null;
-  const AUTOPLAY_DELAY = 5000;
+  if (!slides.length) return;
+
+  const AUTOPLAY_MS = 5500;
+  hero.style.setProperty("--hero-duration", `${AUTOPLAY_MS}ms`);
 
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  function paintSlide(i) {
-    const slide = slides[i];
-    title.innerHTML = slide.title;
-    if (lead) lead.textContent = slide.lead || "";
-  }
+  let index = 0;
+  let timer = null;
 
-  function paintInitial() {
-    activeImage.style.backgroundImage = `url("${slides[index].image}")`;
-    paintSlide(index);
-    updateNext();
-  }
+  function setSlide(nextIdx) {
+    index = ((nextIdx % slides.length) + slides.length) % slides.length;
 
-  function updateNext() {
-    const upcoming = (index + 1) % slides.length;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", active ? "false" : "true");
+    });
 
-    nextTitle.textContent = slides[upcoming].nextTitle;
-    preview.src = slides[upcoming].thumb;
-    preview.alt = slides[upcoming].nextTitle;
+    dots.forEach((dot, i) => {
+      const active = i === index;
+      dot.classList.remove("is-active");
+      dot.setAttribute("aria-selected", active ? "true" : "false");
+      if (active) {
+        void dot.offsetWidth;
+        dot.classList.add("is-active");
+      }
+    });
 
-    counter.textContent = `0${index + 1} / 0${slides.length}`;
-  }
-
-  function goNext() {
-    if (busy) return;
-
-    busy = true;
-
-    const upcoming = (index + 1) % slides.length;
-    const slide = slides[upcoming];
-
-    nextImage.style.backgroundImage = `url("${slide.image}")`;
-
-    const image = new Image();
-    image.src = slide.image;
-
-    function startTransition() {
-      hero.classList.add("is-transitioning");
+    if (counter) {
+      counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(
+        slides.length
+      ).padStart(2, "0")}`;
     }
-
-    if (image.complete) {
-      startTransition();
-    } else {
-      image.onload = startTransition;
-      image.onerror = startTransition;
-    }
-
-    window.setTimeout(() => {
-      index = upcoming;
-
-      activeImage.style.backgroundImage = `url("${slides[index].image}")`;
-
-      nextImage.style.backgroundImage = `url("${
-        slides[(index + 1) % slides.length].image
-      }")`;
-
-      paintSlide(index);
-
-      hero.classList.remove("is-transitioning");
-
-      updateNext();
-      busy = false;
-    }, reduceMotion ? 50 : 850);
   }
 
   function stopAutoplay() {
-    window.clearInterval(autoplayTimer);
-    autoplayTimer = null;
+    if (timer) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
   }
 
   function startAutoplay() {
     stopAutoplay();
-
-    if (reduceMotion || document.hidden) {
-      return;
-    }
-
-    autoplayTimer = window.setInterval(goNext, AUTOPLAY_DELAY);
+    hero.classList.remove("is-paused");
+    if (reduceMotion || document.hidden) return;
+    timer = window.setTimeout(() => {
+      setSlide(index + 1);
+      startAutoplay();
+    }, AUTOPLAY_MS);
   }
 
-  button.addEventListener("click", () => {
-    goNext();
-    startAutoplay();
+  dots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      setSlide(Number(dot.dataset.heroTab));
+      startAutoplay();
+    });
   });
 
-  // Pause only while hovering the next card — the hero is nearly fullscreen,
-  // so pausing on hero :hover permanently stops autoplay.
-  button.addEventListener("mouseenter", stopAutoplay);
-  button.addEventListener("mouseleave", startAutoplay);
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      setSlide(index - 1);
+      startAutoplay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      setSlide(index + 1);
+      startAutoplay();
+    });
+  }
+
+  if (bar) {
+    bar.addEventListener("mouseenter", () => {
+      hero.classList.add("is-paused");
+      stopAutoplay();
+    });
+    bar.addEventListener("mouseleave", startAutoplay);
+  }
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      hero.classList.add("is-paused");
       stopAutoplay();
     } else {
       startAutoplay();
@@ -155,11 +105,34 @@
 
   hero.addEventListener("keydown", (event) => {
     if (event.key === "ArrowRight") {
-      goNext();
+      setSlide(index + 1);
+      startAutoplay();
+    } else if (event.key === "ArrowLeft") {
+      setSlide(index - 1);
       startAutoplay();
     }
   });
 
-  paintInitial();
+  let touchStartX = 0;
+  hero.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true }
+  );
+
+  hero.addEventListener(
+    "touchend",
+    (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) < 48) return;
+      setSlide(dx < 0 ? index + 1 : index - 1);
+      startAutoplay();
+    },
+    { passive: true }
+  );
+
+  setSlide(0);
   startAutoplay();
 })();

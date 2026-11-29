@@ -151,6 +151,16 @@
   line-height: 1.4;
 }
 
+.who-team__subgroup {
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: clamp(36px, 5vw, 56px);
+  border-top: 1px solid rgba(96, 38, 158, 0.14);
+}
+
+.who-team__subgroup .qf-section-head {
+  margin-bottom: 28px;
+}
+
 .who-certs {
   list-style: none;
   margin: 0;

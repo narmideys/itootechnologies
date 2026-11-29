@@ -1,0 +1,245 @@
+/* =========================================================
+   GLBNXT — Sovereign European AI Platform
+   Extends consonance.css?v=cn-redesign13 + blockchain-product.css?v=bc-redesign3
+   ========================================================= */
+
+.gn-page .cn-hero__logo {
+  max-width: min(290px, 68vw);
+  max-height: 52px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.gn-page .cn-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gn-industries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.gn-industry-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(96, 38, 158, 0.08);
+  border: 1px solid rgba(96, 38, 158, 0.22);
+  color: var(--color-primary, #60269e);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Two flagship products showcase inside dark .cn-platform */
+.gn-products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 34px 0 38px;
+}
+
+.gn-product-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
+}
+
+.gn-product-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(196, 160, 245, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gn-product-card__media {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  background: #0d0919;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gn-product-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gn-product-card:hover .gn-product-card__media img {
+  transform: scale(1.03);
+}
+
+.gn-product-card__badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
+  background: rgba(15, 10, 30, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(196, 160, 245, 0.42);
+  color: #e9d5ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gn-product-card__body {
+  padding: 28px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.gn-product-card__title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.gn-product-card__text {
+  margin: 0 0 18px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.gn-product-card__list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.gn-product-card__list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.gn-product-card__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c084fc;
+}
+
+.gn-product-card__link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #e9d5ff;
+  text-decoration: none;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.gn-product-card__link:hover {
+  color: #ffffff;
+  gap: 12px;
+}
+
+/* Vector icons inside .cn-value .bc-value-icon */
+.gn-page .bc-value-icon svg {
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary, #60269e);
+  display: block;
+}
+
+.gn-page .bc-value-card h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #16111f;
+}
+
+.gn-page .bc-value-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #4f485c;
+}
+
+/* Official GLBNXT External Portal Links inside .cn-video */
+.gn-portal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.gn-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gn-portal-pill:hover {
+  background: var(--color-primary, #60269e);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.gn-page .cn-video__card img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.gn-page .cn-stat__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  background: rgba(96, 38, 158, 0.08);
+  border: 1px solid rgba(96, 38, 158, 0.18);
+  color: var(--color-primary, #60269e);
+}
+
+.gn-page .cn-stat__icon svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .gn-products-grid {
+    grid-template-columns: 1fr;
+  }
+}

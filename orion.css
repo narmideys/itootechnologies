@@ -88,7 +88,7 @@
 
 .or-hero__title {
   margin: 0;
-  font-family: "DM Sans", "Inter", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 4.2vw, 48px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -209,7 +209,7 @@
 
 .or-problem__title {
   margin: 0 0 18px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 4vw, 44px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -258,7 +258,7 @@
 
 .or-about__title {
   margin: 0 0 20px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -290,7 +290,7 @@
 .or-pillars__title {
   margin: 0 0 clamp(36px, 5vw, 56px);
   max-width: 18ch;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 3.8vw, 44px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -355,7 +355,7 @@
 
 .or-features__title {
   margin: 0 0 12px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -458,7 +458,7 @@
 
 .or-case__title {
   margin: 0 0 18px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.4vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -620,7 +620,7 @@
 
 .or-market__title {
   margin: 0 0 18px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -734,7 +734,7 @@
 .or-story__title {
   margin: 0 0 clamp(32px, 5vw, 48px);
   max-width: 18ch;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 3.8vw, 44px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -813,7 +813,7 @@
 
 .or-connect__title {
   margin: 0 0 16px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1020,7 +1020,7 @@
 
 .or-intro__title {
   margin: 0 0 20px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1049,7 +1049,7 @@
 .or-scenes__title {
   margin: 0 0 clamp(32px, 5vw, 48px);
   max-width: 22ch;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.6vw, 42px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1156,7 +1156,7 @@
 .or-evolve__title {
   margin: 0 0 12px;
   text-align: center;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.4vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1242,7 +1242,7 @@
 
 .or-why__title {
   margin: 0 0 12px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
 }
@@ -1322,7 +1322,7 @@
 
 .or-toolkit__title {
   margin: 0 0 14px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.5vw, 40px);
   font-weight: 700;
 }
@@ -1473,7 +1473,7 @@
 
 .or-story-slider__content h2 {
   margin: 0 0 16px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(22px, 2.8vw, 32px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -1581,7 +1581,7 @@
 
 .or-flex__title {
   margin: 0 0 20px;
-  font-family: "DM Sans", sans-serif;
+  font-family: "Bitter", Georgia, serif;
   font-size: clamp(26px, 3.6vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;

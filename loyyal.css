@@ -1,0 +1,323 @@
+/* Loyyal dedicated page — extends qafi.css template */
+
+.ly-hero .qf-hero__bg {
+  background: url("assets/hero-loyyal.jpg?v=aiblue3") 74% center / cover no-repeat;
+}
+
+.ly-hero__logo {
+  display: block;
+  width: auto;
+  max-width: min(230px, 60vw);
+  height: clamp(46px, 6vw, 68px);
+  margin: 0 0 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+}
+
+.ly-brand-mark {
+  display: inline-block;
+  height: 40px;
+  width: auto;
+  margin-bottom: 18px;
+}
+
+.ly-page .qf-why .qf-body {
+  font-size: clamp(15.5px, 1.25vw, 17.5px);
+  line-height: 1.72;
+}
+
+.ly-why__body + .ly-why__body {
+  margin-top: 18px;
+}
+
+.ly-overview .ly-overview__grid {
+  width: min(1400px, calc(100% - 40px));
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+  gap: clamp(32px, 4.5vw, 64px);
+  align-items: center;
+}
+
+.ly-overview__media {
+  position: sticky;
+  top: 108px;
+  margin: 56px 0 0;
+  padding: 12px;
+  background: linear-gradient(145deg, #f3ecfc 0%, #ffffff 100%);
+  border: 1px solid rgba(96, 38, 158, 0.16);
+  box-shadow: 0 28px 64px rgba(19, 11, 32, 0.12);
+  overflow: hidden;
+}
+
+.ly-overview__media img {
+  display: block;
+  width: 100%;
+  height: clamp(420px, 44vw, 600px);
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ly-overview__media:hover img {
+  transform: scale(1.03);
+}
+
+.ly-ecosystem__lead {
+  margin: 0 0 32px;
+  max-width: 72ch;
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+.ly-page .qf-h2,
+.ly-page #ly-ecosystem-title {
+  font-size: clamp(32px, 3.6vw, 48px) !important;
+  line-height: 1.14 !important;
+}
+
+.ly-page #ly-ecosystem-title {
+  max-width: 24ch;
+}
+
+.ly-page .qf-pillars h3,
+.ly-page .ly-solution h3 {
+  font-size: clamp(19px, 1.55vw, 22px) !important;
+  line-height: 1.25 !important;
+}
+
+/* 8 Product Solutions Portfolio Grid */
+.ly-solutions__wrap {
+  width: min(1240px, calc(100% - 40px));
+}
+
+.ly-solutions__lead {
+  margin: 0 0 36px;
+  max-width: 68ch;
+  color: var(--qf-muted);
+}
+
+.ly-solutions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ly-solution {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid rgba(96, 38, 158, 0.14);
+  box-shadow: 0 14px 36px rgba(18, 8, 28, 0.05);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease,
+    border-color 0.25s ease;
+}
+
+.ly-solution::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 3px;
+  background: var(--color-primary, #60269e);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ly-solution:hover {
+  transform: translateY(-5px);
+  border-color: rgba(96, 38, 158, 0.34);
+  box-shadow: 0 22px 48px rgba(96, 38, 158, 0.12);
+}
+
+.ly-solution:hover::before {
+  transform: scaleX(1);
+}
+
+.ly-solution__media {
+  margin: 0;
+  height: 240px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #faf8fe 0%, #f1ebf9 100%);
+  border-bottom: 1px solid rgba(96, 38, 158, 0.1);
+  overflow: hidden;
+}
+
+.ly-solution__media img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ly-solution:hover .ly-solution__media img {
+  transform: scale(1.04);
+}
+
+.ly-solution__body {
+  padding: clamp(22px, 2.8vw, 32px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ly-solution__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ly-solution__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ly-solution__logo {
+  display: block;
+  height: 36px;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+.ly-solution__num {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: rgba(96, 38, 158, 0.24);
+  line-height: 1;
+}
+
+.ly-solution h3 {
+  margin: 0;
+  color: var(--qf-ink);
+}
+
+.ly-solution p {
+  margin: 0;
+  color: var(--qf-muted);
+}
+
+/* 6 Industries Grid */
+.ly-industries__lead {
+  margin: 0 0 32px;
+  max-width: 72ch;
+  color: var(--qf-muted);
+}
+
+.ly-industries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ly-industries li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px;
+  background: var(--qf-soft);
+  border: 1px solid rgba(96, 38, 158, 0.14);
+  border-left: 3px solid var(--color-primary, #60269e);
+  font-weight: 650;
+  color: var(--qf-ink);
+  transition:
+    transform 0.28s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+.ly-industries li:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary, #60269e);
+  box-shadow: 0 14px 30px rgba(96, 38, 158, 0.1);
+}
+
+.ly-industries__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: rgba(96, 38, 158, 0.09);
+  color: var(--color-primary, #60269e);
+}
+
+.ly-industries__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Partnership CTA */
+.ly-cta {
+  background:
+    linear-gradient(120deg, rgba(11, 7, 22, 0.94), rgba(96, 38, 158, 0.82)),
+    url("assets/hero-loyyal.jpg?v=aiblue3") center / cover no-repeat;
+}
+
+.ly-cta__sub {
+  margin: 0;
+  color: #e9d5ff !important;
+  font-weight: 600;
+}
+
+.ly-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .ly-overview .ly-overview__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ly-overview__media {
+    position: relative;
+    top: auto;
+    margin-top: 0;
+  }
+
+  .ly-overview__media img {
+    height: auto;
+  }
+
+  .ly-solutions {
+    grid-template-columns: 1fr;
+  }
+
+  .ly-industries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ly-industries {
+    grid-template-columns: 1fr;
+  }
+}

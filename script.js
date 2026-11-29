@@ -1,6 +1,7 @@
 window.addEventListener("DOMContentLoaded", () => {
 	const burger = document.querySelector(".header__burger");
 	const navWrapper = document.querySelector(".header__navigation-wrapper");
+	const navRoot = document.querySelector(".base-template");
 
 	const backTop = document.createElement("button");
 	backTop.type = "button";
@@ -11,7 +12,9 @@ window.addEventListener("DOMContentLoaded", () => {
 	document.body.appendChild(backTop);
 
 	const toggleBackTop = () => {
-		backTop.classList.toggle("is-visible", window.scrollY > 320);
+		const y = window.scrollY;
+		backTop.classList.toggle("is-visible", y > 320);
+		if (navRoot) navRoot.classList.toggle("is-scrolled", y > 24);
 	};
 
 	backTop.addEventListener("click", () => {
@@ -23,8 +26,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
 	if (burger && navWrapper) {
 		burger.addEventListener("click", () => {
-			burger.classList.toggle("active");
-			navWrapper.classList.toggle("open");
+			const isOpen = burger.classList.toggle("active");
+			navWrapper.classList.toggle("open", isOpen);
+			document.body.style.overflow = isOpen ? "hidden" : "";
 		});
 	}
 
@@ -55,7 +59,12 @@ window.addEventListener("DOMContentLoaded", () => {
 
 			if (!submenuWrapper) return;
 
-			if (window.innerWidth <= 1025) {
+			if (window.innerWidth <= 1024) {
+				if (willOpen) {
+					submenuWrapper
+						.querySelectorAll(".submenu-list__item.has-submenu.active")
+						.forEach((sub) => sub.classList.remove("active"));
+				}
 				submenuWrapper.style.maxHeight = willOpen
 					? `${submenuWrapper.scrollHeight}px`
 					: null;
@@ -89,6 +98,9 @@ window.addEventListener("DOMContentLoaded", () => {
 					}
 				});
 		} else {
+			document.body.style.overflow = "";
+			if (burger) burger.classList.remove("active");
+			if (navWrapper) navWrapper.classList.remove("open");
 			document.querySelectorAll(".submenu-wrapper").forEach((wrapper) => {
 				wrapper.style.maxHeight = null;
 			});
@@ -115,15 +127,32 @@ window.addEventListener("DOMContentLoaded", () => {
 
 		submenuItems.forEach((item) => {
 			item.addEventListener("mouseenter", () => {
+				if (window.innerWidth <= 1024) return;
 				clearTimeout(returnTimeout);
 
 				submenuItems.forEach((i) => i.classList.remove("active"));
 
 				item.classList.add("active");
 			});
+
+			const triggerWrap = item.querySelector(".submenu-list__item-wrapper");
+			if (triggerWrap) {
+				triggerWrap.addEventListener("click", (event) => {
+					if (window.innerWidth > 1024) return;
+					event.preventDefault();
+					event.stopPropagation();
+
+					const wasActive = item.classList.contains("active");
+					submenuItems.forEach((i) => i.classList.remove("active"));
+					if (!wasActive) item.classList.add("active");
+
+					submenuWrapper.style.maxHeight = `${submenuWrapper.scrollHeight}px`;
+				});
+			}
 		});
 
 		submenuWrapper.addEventListener("mouseleave", () => {
+			if (window.innerWidth <= 1024) return;
 			submenuItems.forEach((i) => i.classList.remove("active"));
 
 			returnTimeout = setTimeout(() => {
@@ -385,6 +414,200 @@ window.addEventListener("DOMContentLoaded", () => {
 				updateTrackPosition(false);
 				startAutoplay();
 			});
+		}
+	}
+
+	const expertiseSection = document.querySelector(".expertise");
+	const expertiseCards = document.querySelectorAll(".expertise-card");
+
+	if (expertiseSection && expertiseCards.length) {
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)"
+		).matches;
+
+		if (!reduceMotion && "IntersectionObserver" in window) {
+			expertiseSection.classList.add("is-reveal-ready");
+
+			const cardObserver = new IntersectionObserver(
+				(entries, obs) => {
+					entries.forEach((entry) => {
+						if (!entry.isIntersecting) return;
+						entry.target.classList.add("is-visible");
+						obs.unobserve(entry.target);
+					});
+				},
+				{ threshold: 0.25, rootMargin: "0px 0px -60px 0px" }
+			);
+
+			expertiseCards.forEach((card, i) => {
+				const colDelay = i < 3 ? i * 140 : (i - 3) * 150;
+				card.style.setProperty("--card-delay", `${colDelay}ms`);
+				cardObserver.observe(card);
+			});
+		}
+	}
+
+	const impactSection = document.querySelector("#globalImpact");
+	if (impactSection) {
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)"
+		).matches;
+
+		if (!reduceMotion && "IntersectionObserver" in window) {
+			impactSection.classList.add("is-reveal-ready");
+			impactSection
+				.querySelectorAll(".counter-band__stat")
+				.forEach((stat, idx) => {
+					stat.style.setProperty("--stat-delay", `${180 + idx * 90}ms`);
+				});
+
+			const impactObserver = new IntersectionObserver(
+				(entries, obs) => {
+					entries.forEach((entry) => {
+						if (!entry.isIntersecting) return;
+						impactSection.classList.add("is-visible");
+						obs.unobserve(entry.target);
+					});
+				},
+				{ threshold: 0.22, rootMargin: "0px 0px -50px 0px" }
+			);
+			impactObserver.observe(impactSection);
+		}
+	}
+
+	const globeCanvas = document.querySelector("#impactGlobe");
+	if (globeCanvas) {
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)"
+		).matches;
+
+		let phi = 4.25; // Start facing Middle East, Europe, Asia & Africa
+		let pointerInteracting = null;
+		let pointerInteractionMovement = 0;
+		let currentWidth = 0;
+		let globeInstance = null;
+
+		const updateSize = () => {
+			const rect = globeCanvas.getBoundingClientRect();
+			currentWidth = Math.max(260, Math.round(rect.width));
+		};
+		updateSize();
+		window.addEventListener("resize", updateSize);
+
+		globeCanvas.addEventListener("pointerdown", (e) => {
+			pointerInteracting = e.clientX - pointerInteractionMovement;
+			globeCanvas.setPointerCapture(e.pointerId);
+		});
+
+		globeCanvas.addEventListener("pointermove", (e) => {
+			if (pointerInteracting === null) return;
+			const delta = e.clientX - pointerInteracting;
+			pointerInteractionMovement = delta;
+		});
+
+		const releasePointer = () => {
+			pointerInteracting = null;
+		};
+		globeCanvas.addEventListener("pointerup", releasePointer);
+		globeCanvas.addEventListener("pointercancel", releasePointer);
+
+		import("https://cdn.jsdelivr.net/npm/cobe@0.6.3/+esm")
+			.then(({ default: createGlobe }) => {
+				const dpr = Math.min(window.devicePixelRatio || 1, 2);
+				globeInstance = createGlobe(globeCanvas, {
+					devicePixelRatio: dpr,
+					width: currentWidth * dpr,
+					height: currentWidth * dpr,
+					phi,
+					theta: 0.25,
+					dark: 0,
+					diffuse: 1.35,
+					mapSamples: 16000,
+					mapBrightness: 6,
+					baseColor: [0.95, 0.93, 0.99],
+					markerColor: [0.38, 0.15, 0.62],
+					glowColor: [0.91, 0.86, 0.99],
+					scale: 1.05,
+					markers: [
+						{ location: [25.2048, 55.2708], size: 0.085 }, // Dubai
+						{ location: [25.2854, 51.531], size: 0.085 },  // Doha
+						{ location: [24.8607, 67.0011], size: 0.065 }, // Karachi
+						{ location: [51.5074, -0.1278], size: 0.065 }, // London
+						{ location: [40.7128, -74.006], size: 0.065 }, // New York
+						{ location: [1.3521, 103.8198], size: 0.065 }, // Singapore
+						{ location: [-26.2041, 28.0473], size: 0.06 }, // Johannesburg
+					],
+					onRender: (state) => {
+						if (!reduceMotion && pointerInteracting === null) {
+							phi += 0.0045;
+						}
+						state.phi = phi + pointerInteractionMovement / 180;
+						state.width = currentWidth * dpr;
+						state.height = currentWidth * dpr;
+					},
+				});
+
+				window.addEventListener("beforeunload", () => {
+					if (globeInstance) globeInstance.destroy();
+				});
+			})
+			.catch(() => {
+				// Graceful fallback if offline
+			});
+	}
+
+	const productFilters = document.querySelectorAll("[data-product-filter]");
+	const productBento = document.querySelector("#productBento");
+	const bentoCards = productBento
+		? Array.from(productBento.querySelectorAll(".bento-card"))
+		: [];
+
+	if (productFilters.length && productBento && bentoCards.length) {
+		productFilters.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const category = btn.dataset.productFilter;
+				productFilters.forEach((b) => {
+					const active = b === btn;
+					b.classList.toggle("is-active", active);
+					b.setAttribute("aria-selected", active ? "true" : "false");
+				});
+
+				productBento.classList.toggle("is-filtered", category !== "all");
+
+				bentoCards.forEach((card) => {
+					const match =
+						category === "all" || card.dataset.category === category;
+					card.classList.toggle("is-hidden", !match);
+				});
+			});
+		});
+	}
+
+	const innovationSection = document.querySelector("#innovation");
+	if (innovationSection) {
+		const reduceMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)"
+		).matches;
+
+		if (!reduceMotion && "IntersectionObserver" in window) {
+			innovationSection.classList.add("is-reveal-ready");
+			innovationSection
+				.querySelectorAll(".innovation-card")
+				.forEach((card, idx) => {
+					card.style.setProperty("--inno-delay", `${idx * 120}ms`);
+				});
+
+			const innoObserver = new IntersectionObserver(
+				(entries, obs) => {
+					entries.forEach((entry) => {
+						if (!entry.isIntersecting) return;
+						innovationSection.classList.add("is-visible");
+						obs.unobserve(entry.target);
+					});
+				},
+				{ threshold: 0.2, rootMargin: "0px 0px -40px 0px" }
+			);
+			innoObserver.observe(innovationSection);
 		}
 	}
 
