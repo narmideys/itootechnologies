@@ -2094,7 +2094,7 @@ img {
 }
 
 .qafi-product-card {
-  flex: 0 1 calc((100% - 40px) / 3);
+  flex: 0 1 calc((100% - 60px) / 4);
   position: relative;
   display: flex;
   flex-direction: column;
