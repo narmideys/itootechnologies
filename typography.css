@@ -1,0 +1,28 @@
+/*
+ * ITOO typography system (loaded last on every page)
+ *
+ * Body text ........ Poppins, 16px, weight 400, line-height 1.5 (24px)  -> set on <body> in styles.css
+ * Headings (h1-h3) . Poppins, weight 600; h3 / standard headings are 20px
+ * Accent headings .. Montserrat, 18px, weight 600 (h4)
+ *
+ * h1 / h2 keep their display sizes so hero and section titles keep their hierarchy.
+ * Declarations use !important so they win over per-page component rules.
+ */
+
+h1,
+h2 {
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+}
+
+h3 {
+  font-family: var(--font-body) !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+}
+
+h4 {
+  font-family: var(--font-accent) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}

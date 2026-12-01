@@ -10,7 +10,7 @@
   --cn-violet: #b983ff;
   color: var(--cn-ink);
   background: #ffffff;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   overflow-x: clip;
 }
 

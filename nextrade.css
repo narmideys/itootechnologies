@@ -342,7 +342,7 @@
 
   margin: 0 0 20px;
 
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
 
   font-size: clamp(28px, 3.5vw, 40px);
 
@@ -394,7 +394,7 @@
 
 .nx-inside__title {
   margin: 0 0 18px;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -473,7 +473,7 @@
 
   margin: 0 0 clamp(32px, 4vw, 44px);
 
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
 
   font-size: clamp(26px, 3.4vw, 38px);
 
@@ -619,7 +619,7 @@
 
   margin: 0 0 16px;
 
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
 
   font-size: clamp(28px, 3.5vw, 40px);
 

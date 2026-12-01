@@ -168,7 +168,7 @@
 
 .ec-about__title {
   margin: 0 0 20px;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -198,7 +198,7 @@
 
 .ec-inside__title {
   margin: 0 0 clamp(36px, 5vw, 48px);
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -299,7 +299,7 @@
 
 .ec-features__title {
   margin: 0 0 clamp(32px, 4vw, 44px);
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -355,7 +355,7 @@
 .ec-platform__title {
   margin: 0 auto clamp(28px, 4vw, 40px);
   max-width: 52rem;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(22px, 3vw, 34px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -392,7 +392,7 @@
 
 .ec-connect__title {
   margin: 0 0 16px;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -538,7 +538,7 @@
 
 .ec-challenges__title {
   margin: 0;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -559,7 +559,7 @@
 .ec-lifecycle__title {
   margin: 0 0 clamp(32px, 4vw, 48px);
   max-width: 48rem;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(24px, 3.2vw, 36px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -619,7 +619,7 @@
 
 .ec-pilot__title {
   margin: 0 0 16px;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -666,7 +666,7 @@
 .ec-blockchain__title {
   margin: 0 0 12px;
   max-width: 52rem;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3.4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -743,7 +743,7 @@
 .ec-trace__title {
   margin: 0 auto clamp(28px, 4vw, 40px);
   max-width: 44rem;
-  font-family: "Bitter", Georgia, serif;
+  font-family: var(--font-body);
   font-size: clamp(24px, 3.2vw, 36px);
   font-weight: 700;
   letter-spacing: -0.03em;
