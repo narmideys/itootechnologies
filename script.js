@@ -150,7 +150,6 @@ window.addEventListener("DOMContentLoaded", () => {
 				});
 			}
 		});
-
 		submenuWrapper.addEventListener("mouseleave", () => {
 			if (window.innerWidth <= 1024) return;
 			submenuItems.forEach((i) => i.classList.remove("active"));
