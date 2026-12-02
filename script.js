@@ -610,4 +610,87 @@ window.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
+	const parseYouTubeId = (href) => {
+		if (!href) return null;
+		try {
+			const url = new URL(href, window.location.href);
+			const host = url.hostname.replace(/^www\./, "");
+			if (host === "youtu.be") {
+				const id = url.pathname.split("/").filter(Boolean)[0];
+				return id && /^[\w-]{11}$/.test(id) ? id : null;
+			}
+			if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+				if (url.pathname.startsWith("/embed/")) {
+					const id = url.pathname.split("/")[2];
+					return id && /^[\w-]{11}$/.test(id) ? id : null;
+				}
+				const id = url.searchParams.get("v");
+				return id && /^[\w-]{11}$/.test(id) ? id : null;
+			}
+		} catch (_) {
+			return null;
+		}
+		return null;
+	};
+
+	const ytLightbox = document.createElement("div");
+	ytLightbox.className = "yt-lightbox";
+	ytLightbox.setAttribute("hidden", "");
+	ytLightbox.innerHTML =
+		'<div class="yt-lightbox__dialog" role="dialog" aria-modal="true" aria-label="Video player">' +
+		'<button type="button" class="yt-lightbox__close" aria-label="Close video">&times;</button>' +
+		'<div class="yt-lightbox__frame-wrap"><iframe title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen playsinline></iframe></div>' +
+		"</div>";
+	document.body.appendChild(ytLightbox);
+
+	const ytDialog = ytLightbox.querySelector(".yt-lightbox__dialog");
+	const ytFrame = ytLightbox.querySelector("iframe");
+	const ytCloseBtn = ytLightbox.querySelector(".yt-lightbox__close");
+	let ytLastFocus = null;
+
+	const closeYtLightbox = () => {
+		if (!ytLightbox.classList.contains("is-open")) return;
+		ytLightbox.classList.remove("is-open");
+		ytLightbox.setAttribute("hidden", "");
+		document.body.classList.remove("yt-lightbox-open");
+		ytFrame.removeAttribute("src");
+		if (ytLastFocus && typeof ytLastFocus.focus === "function") {
+			ytLastFocus.focus();
+		}
+		ytLastFocus = null;
+	};
+
+	const openYtLightbox = (videoId, trigger) => {
+		ytLastFocus = trigger || document.activeElement;
+		ytFrame.src =
+			"https://www.youtube-nocookie.com/embed/" +
+			encodeURIComponent(videoId) +
+			"?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+		ytLightbox.removeAttribute("hidden");
+		requestAnimationFrame(() => {
+			ytLightbox.classList.add("is-open");
+			document.body.classList.add("yt-lightbox-open");
+			ytCloseBtn.focus();
+		});
+	};
+
+	document.addEventListener("click", (event) => {
+		const link = event.target.closest("a[href]");
+		if (!link) return;
+		const videoId = parseYouTubeId(link.getAttribute("href"));
+		if (!videoId) return;
+		event.preventDefault();
+		event.stopPropagation();
+		openYtLightbox(videoId, link);
+	});
+
+	ytCloseBtn.addEventListener("click", closeYtLightbox);
+	ytLightbox.addEventListener("click", (event) => {
+		if (event.target === ytLightbox) closeYtLightbox();
+	});
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape") closeYtLightbox();
+	});
+	ytDialog.addEventListener("click", (event) => event.stopPropagation());
+
 });
