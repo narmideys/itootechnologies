@@ -44,6 +44,10 @@ ITOO-2-deploy.zip
 # Production zip (huge)
 ITOO2026-Live.zip
 
+# Local GoDaddy / hosting deploy package
+deploy/
+ITOO-GoDaddy-deploy.zip
+
 # Extra local clutter if present
 __pycache__/
 *.zip
