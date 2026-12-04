@@ -36,6 +36,10 @@ select {
 	font-family: inherit;
 }
 
+textarea {
+	resize: none;
+}
+
 /* .base-template__wrapper {
 	min-height: calc(100dvh - 300px);
 	justify-content: flex-start;
@@ -3935,6 +3939,49 @@ img {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* Form toast — sitewide */
+.itoo-toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%);
+}
+
+.itoo-toast {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #1f1630;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+.itoo-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.itoo-toast--success {
+  background: #1f7a4c;
+}
+
+.itoo-toast--error {
+  background: #a61b2b;
 }
 
 /* Back to top — sitewide */

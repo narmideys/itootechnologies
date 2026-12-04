@@ -761,7 +761,7 @@
 .cx-form__field textarea,
 .cx-connect__field textarea {
   min-height: 120px;
-  resize: vertical;
+  resize: none;
 }
 
 .cx-form__check,

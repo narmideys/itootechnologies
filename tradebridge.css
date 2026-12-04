@@ -447,7 +447,7 @@
 
 .tb-connect__field textarea {
   min-height: 120px;
-  resize: vertical;
+  resize: none;
 }
 
 .tb-connect__field--checkbox {

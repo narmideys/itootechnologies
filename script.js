@@ -693,4 +693,92 @@ window.addEventListener("DOMContentLoaded", () => {
 	});
 	ytDialog.addEventListener("click", (event) => event.stopPropagation());
 
+	const showToast = (message, type = "success") => {
+		let host = document.querySelector(".itoo-toast-host");
+		if (!host) {
+			host = document.createElement("div");
+			host.className = "itoo-toast-host";
+			host.setAttribute("aria-live", "polite");
+			document.body.appendChild(host);
+		}
+		const toast = document.createElement("div");
+		toast.className = `itoo-toast itoo-toast--${type}`;
+		toast.textContent = message;
+		host.appendChild(toast);
+		requestAnimationFrame(() => toast.classList.add("is-visible"));
+		window.setTimeout(() => {
+			toast.classList.remove("is-visible");
+			window.setTimeout(() => toast.remove(), 280);
+		}, 4200);
+	};
+
+	// Contact forms → AJAX submit + toast (no thank-you page)
+	document.querySelectorAll('form[action="send-mail.php"]').forEach((form) => {
+		if (!form.querySelector('input[name="website"]')) {
+			const pot = document.createElement("input");
+			pot.type = "text";
+			pot.name = "website";
+			pot.value = "";
+			pot.tabIndex = -1;
+			pot.autocomplete = "off";
+			pot.setAttribute("aria-hidden", "true");
+			pot.style.cssText =
+				"position:absolute;left:-9999px;width:1px;height:1px;opacity:0;";
+			form.appendChild(pot);
+		}
+
+		form.addEventListener("submit", async (event) => {
+			event.preventDefault();
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+
+			const submitBtn = form.querySelector('[type="submit"]');
+			const prevLabel = submitBtn ? submitBtn.textContent : "";
+			if (submitBtn) {
+				submitBtn.disabled = true;
+				submitBtn.textContent = "Sending…";
+			}
+
+			try {
+				const response = await fetch("send-mail.php", {
+					method: "POST",
+					body: new FormData(form),
+					headers: { Accept: "application/json" },
+				});
+				let data = {};
+				try {
+					data = await response.json();
+				} catch (_) {
+					data = {};
+				}
+
+				if (!response.ok || !data.ok) {
+					throw new Error(
+						data.error || "Unable to send right now. Please try again."
+					);
+				}
+
+				form.reset();
+				showToast(
+					data.message || "Message sent. We’ll get back to you soon.",
+					"success"
+				);
+			} catch (err) {
+				showToast(
+					err && err.message
+						? err.message
+						: "Unable to send right now. Please try again.",
+					"error"
+				);
+			} finally {
+				if (submitBtn) {
+					submitBtn.disabled = false;
+					submitBtn.textContent = prevLabel;
+				}
+			}
+		});
+	});
+
 });

@@ -1,22 +1,23 @@
-# Hostinger / Apache — clean URLs (hide .html)
-# Works alongside Vercel cleanUrls for shared-hosting deploys.
+# Apache — clean URLs (hide .html)
+# Works on GoDaddy / cPanel / shared hosting.
+# .html → clean redirect MUST run before the real-file passthrough.
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Don't rewrite real files or directories
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
-
   # Redirect /index.html → /
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^index\.html$ / [R=301,L]
 
-  # Redirect /page.html → /page (canonical clean URL)
+  # Redirect /page.html → /page
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+
+  # Don't rewrite real non-routed files or directories
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
 
   # Internally serve /page as /page.html when that file exists
   RewriteCond %{REQUEST_FILENAME}.html -f
@@ -25,6 +26,26 @@
 
 # Optional: safer defaults for static hosting
 Options -Indexes
+
+# Block direct web access to SMTP secrets
+<Files "mail-config.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>
+<Files "mail-config.example.php">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</Files>
 
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"

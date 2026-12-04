@@ -882,7 +882,7 @@
 .or-form__field textarea,
 .or-connect__field textarea {
   min-height: 120px;
-  resize: vertical;
+  resize: none;
 }
 
 .or-form__check,

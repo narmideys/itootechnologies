@@ -462,7 +462,7 @@
 
 .fd-connect__field textarea {
   min-height: 120px;
-  resize: vertical;
+  resize: none;
 }
 
 .fd-connect__field--checkbox {

@@ -992,7 +992,7 @@
 
 .se-connect__field textarea {
   min-height: 120px;
-  resize: vertical;
+  resize: none;
 }
 
 .se-connect__field--checkbox {
