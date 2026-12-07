@@ -734,6 +734,21 @@ window.addEventListener("DOMContentLoaded", () => {
 				return;
 			}
 
+			const resumeInput = form.querySelector('input[type="file"][name="resume"]');
+			if (resumeInput && resumeInput.files && resumeInput.files[0]) {
+				const file = resumeInput.files[0];
+				const maxBytes = 5 * 1024 * 1024;
+				const okExt = /\.(pdf|doc|docx)$/i.test(file.name || "");
+				if (!okExt) {
+					showToast("Resume must be PDF, DOC, or DOCX.", "error");
+					return;
+				}
+				if (file.size > maxBytes) {
+					showToast("Resume must be 5 MB or smaller.", "error");
+					return;
+				}
+			}
+
 			const submitBtn = form.querySelector('[type="submit"]');
 			const prevLabel = submitBtn ? submitBtn.textContent : "";
 			if (submitBtn) {

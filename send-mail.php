@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 /**
- * ITOO contact form handler — sends via Microsoft 365 SMTP.
- * Returns JSON for on-page toast UX.
+ * ITOO contact / careers form handler — Microsoft 365 SMTP + optional resume attachment.
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -20,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   itoo_json(405, ['ok' => false, 'error' => 'Method not allowed']);
 }
 
-// Honeypot: bots fill hidden "website" field
 if (!empty($_POST['website'])) {
   itoo_json(200, ['ok' => true]);
 }
@@ -86,10 +84,60 @@ foreach ($fields as $key => $value) {
   $bodyLines[] = $label . ': ' . $value;
 }
 
+$attachment = null;
+if (!empty($_FILES['resume']) && is_array($_FILES['resume'])) {
+  $file = $_FILES['resume'];
+  if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+    if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+      itoo_json(400, ['ok' => false, 'error' => 'Resume upload failed. Please try another file.']);
+    }
+
+    $maxBytes = 5 * 1024 * 1024;
+    $size = (int) ($file['size'] ?? 0);
+    if ($size <= 0 || $size > $maxBytes) {
+      itoo_json(400, ['ok' => false, 'error' => 'Resume must be 5 MB or smaller.']);
+    }
+
+    $originalName = itoo_clean((string) ($file['name'] ?? 'resume'));
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $allowedExt = ['pdf', 'doc', 'docx'];
+    if (!in_array($ext, $allowedExt, true)) {
+      itoo_json(400, ['ok' => false, 'error' => 'Resume must be PDF, DOC, or DOCX.']);
+    }
+
+    $tmp = (string) ($file['tmp_name'] ?? '');
+    if ($tmp === '' || !is_uploaded_file($tmp)) {
+      itoo_json(400, ['ok' => false, 'error' => 'Invalid resume upload.']);
+    }
+
+    $bytes = file_get_contents($tmp);
+    if ($bytes === false) {
+      itoo_json(400, ['ok' => false, 'error' => 'Could not read uploaded resume.']);
+    }
+
+    $mimeMap = [
+      'pdf' => 'application/pdf',
+      'doc' => 'application/msword',
+      'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ];
+
+    $attachment = [
+      'filename' => $originalName !== '' ? $originalName : ('resume.' . $ext),
+      'mime' => $mimeMap[$ext],
+      'content' => $bytes,
+    ];
+    $bodyLines[] = 'Resume: attached (' . $attachment['filename'] . ')';
+  }
+}
+
+if (($fields['enquiry_type'] ?? '') === 'Careers Application' && $attachment === null) {
+  itoo_json(400, ['ok' => false, 'error' => 'Please attach your resume (PDF, DOC, or DOCX).']);
+}
+
 $body = implode("\r\n", $bodyLines);
 
 try {
-  itoo_smtp_send($config, $mailSubject, $body, $email, $name);
+  itoo_smtp_send($config, $mailSubject, $body, $email, $name, $attachment);
 } catch (Throwable $e) {
   itoo_json(500, [
     'ok' => false,
@@ -100,12 +148,17 @@ try {
 itoo_json(200, ['ok' => true, 'message' => 'Message sent successfully.']);
 
 /**
- * Minimal Microsoft 365 SMTP (STARTTLS + AUTH LOGIN).
- *
  * @param array<string, mixed> $config
+ * @param array{filename:string,mime:string,content:string}|null $attachment
  */
-function itoo_smtp_send(array $config, string $subject, string $body, string $replyEmail, string $replyName): void
-{
+function itoo_smtp_send(
+  array $config,
+  string $subject,
+  string $body,
+  string $replyEmail,
+  string $replyName,
+  ?array $attachment = null
+): void {
   $host = (string) $config['smtp_host'];
   $port = (int) $config['smtp_port'];
   $user = (string) $config['smtp_user'];
@@ -141,7 +194,7 @@ function itoo_smtp_send(array $config, string $subject, string $body, string $re
     return $data;
   };
 
-  $expect = static function (string $response, string $code) : void {
+  $expect = static function (string $response, string $code): void {
     if (strpos($response, $code) !== 0) {
       throw new RuntimeException('SMTP error: ' . trim($response));
     }
@@ -181,13 +234,39 @@ function itoo_smtp_send(array $config, string $subject, string $body, string $re
     'Reply-To: ' . $encodedReplyName . ' <' . $replyEmail . '>',
     'Subject: ' . $encodedSubject,
     'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
     'X-Mailer: ITOO-Website',
   ];
 
-  $data = implode("\r\n", $headers) . "\r\n\r\n" . $body . "\r\n.";
-  $expect($command($data), '250');
+  if ($attachment === null) {
+    $headers[] = 'Content-Type: text/plain; charset=UTF-8';
+    $headers[] = 'Content-Transfer-Encoding: 8bit';
+    $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
+  } else {
+    $boundary = 'itoo_' . bin2hex(random_bytes(12));
+    $safeName = str_replace(["\r", "\n", '"'], '', $attachment['filename']);
+    $headers[] = 'Content-Type: multipart/mixed; boundary="' . $boundary . '"';
+
+    $parts = [];
+    $parts[] = '--' . $boundary;
+    $parts[] = 'Content-Type: text/plain; charset=UTF-8';
+    $parts[] = 'Content-Transfer-Encoding: 8bit';
+    $parts[] = '';
+    $parts[] = $body;
+    $parts[] = '--' . $boundary;
+    $parts[] = 'Content-Type: ' . $attachment['mime'] . '; name="' . $safeName . '"';
+    $parts[] = 'Content-Transfer-Encoding: base64';
+    $parts[] = 'Content-Disposition: attachment; filename="' . $safeName . '"';
+    $parts[] = '';
+    $parts[] = chunk_split(base64_encode($attachment['content']));
+    $parts[] = '--' . $boundary . '--';
+    $parts[] = '';
+
+    $message = implode("\r\n", $headers) . "\r\n\r\n" . implode("\r\n", $parts);
+  }
+
+  // Dot-stuff lines beginning with "."
+  $message = preg_replace('/^\./m', '..', $message) ?? $message;
+  $expect($command($message . "\r\n."), '250');
   $command('QUIT');
   fclose($socket);
 }
