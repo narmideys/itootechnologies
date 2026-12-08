@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="styles.css?v=toast1" />
     <link rel="stylesheet" href="qafi.css?v=pop1" />
     <link rel="stylesheet" href="who.css?v=pop1" />
-    <link rel="stylesheet" href="careers.css?v=2" />
-    <script src="script.js?v=w3f1"></script>
+    <link rel="stylesheet" href="careers.css?v=simple2" />
+    <script src="script.js?v=w3f2"></script>
     <script src="who.js" defer></script>
     <link rel="stylesheet" href="typography.css?v=pop1" />
   </head>
@@ -437,117 +437,26 @@
 
     
     <main class="qf-page careers-page-main" id="main">
-      <section class="careers-apply-only" aria-labelledby="careers-apply-title">
-        <div class="qf-wrap careers-apply-shell">
-          <header class="careers-apply-head">
-            <nav class="qf-crumb" aria-label="Breadcrumb">
-              <a href="index.html">Home</a>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">Careers</span>
-            </nav>
-            <h1 class="careers-apply-title" id="careers-apply-title">
-              Careers at <span class="qf-accent">iTOO Technologies</span>
-            </h1>
-            <p class="careers-apply-lead">
-              Submit your application below. Attach your resume and our talent team will review your profile.
-            </p>
-          </header>
-
-          <form
-            class="careers-form"
-            action="send-mail.php"
-            method="post"
-            enctype="multipart/form-data"
-            autocomplete="off"
-          >
-            <input type="hidden" name="enquiry_type" value="Careers Application" />
-
-            <section class="careers-block" aria-labelledby="careers-personal-title">
-              <div class="careers-block__head">
-                <h2 id="careers-personal-title">Personal information</h2>
-              </div>
-              <div class="careers-grid">
-                <div class="qf-field">
-                  <label for="careers-first">First name *</label>
-                  <input id="careers-first" name="first_name" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-last">Last name *</label>
-                  <input id="careers-last" name="last_name" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-email">Email *</label>
-                  <input id="careers-email" name="email" type="email" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-phone">Phone *</label>
-                  <input id="careers-phone" name="phone" type="tel" autocomplete="off" required />
-                </div>
-                <div class="qf-field qf-field--full">
-                  <label for="careers-address">Address *</label>
-                  <input id="careers-address" name="address" type="text" autocomplete="off" required />
-                </div>
-              </div>
-            </section>
-
-            <section class="careers-block" aria-labelledby="careers-profile-title">
-              <div class="careers-block__head">
-                <h2 id="careers-profile-title">Profile</h2>
-              </div>
-              <div class="qf-field careers-file-field">
-                <label for="careers-resume">Resume *</label>
-                <input
-                  id="careers-resume"
-                  class="careers-file-input"
-                  name="resume"
-                  type="file"
-                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  required
-                />
-                <p class="careers-file-hint">Upload PDF, DOC, or DOCX (max 5 MB). Manual upload only.</p>
-              </div>
-            </section>
-
-            <section class="careers-block" aria-labelledby="careers-details-title">
-              <div class="careers-block__head">
-                <h2 id="careers-details-title">Details</h2>
-              </div>
-              <div class="careers-grid">
-                <div class="qf-field">
-                  <label for="careers-role">Role / area of interest *</label>
-                  <input id="careers-role" name="role" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-nationality">What is your nationality? *</label>
-                  <input id="careers-nationality" name="nationality" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-current-salary">What is your current salary? *</label>
-                  <input id="careers-current-salary" name="current_salary" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-expected-salary">What is your expected salary? *</label>
-                  <input id="careers-expected-salary" name="expected_salary" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field qf-field--full">
-                  <label for="careers-family">Are you married? If yes, how many kids do you have? *</label>
-                  <input id="careers-family" name="family_status" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field">
-                  <label for="careers-notice">What is your notice period? *</label>
-                  <input id="careers-notice" name="notice_period" type="text" autocomplete="off" required />
-                </div>
-                <div class="qf-field qf-field--full">
-                  <label for="careers-message">Cover note</label>
-                  <textarea id="careers-message" name="message" rows="5" autocomplete="off"></textarea>
-                </div>
-              </div>
-            </section>
-
-            <div class="careers-submit-row">
-              <button class="qf-btn qf-btn--primary" type="submit">Submit application</button>
-            </div>
-          </form>
+      <section class="careers-simple" aria-labelledby="careers-title">
+        <div class="qf-wrap careers-simple-shell">
+          <nav class="qf-crumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Careers</span>
+          </nav>
+          <h1 class="careers-simple-title" id="careers-title">
+            Careers at <span class="qf-accent">iTOO Technologies</span>
+          </h1>
+          <p class="careers-simple-lead">
+            Share your resume on
+            <a href="mailto:careers@itootechnologies.com">careers@itootechnologies.com</a>
+          </p>
+          <p class="careers-simple-about">
+            iTOO Technologies is a Qatar-based technology company building blockchain, AI, Web 3.0,
+            and cybersecurity solutions for governments, financial institutions, and enterprises
+            across the GCC and beyond. We look for people who want to innovate, transform, and
+            optimize how organizations operate in a digital world.
+          </p>
         </div>
       </section>
     </main>

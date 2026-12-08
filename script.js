@@ -756,10 +756,18 @@ window.addEventListener("DOMContentLoaded", () => {
 				submitBtn.textContent = "Sending…";
 			}
 
+
+			const formData = new FormData(form);
+			formData.append("access_key", "40343eb7-462f-4b9b-b74b-dea474262223");
+			formData.append("from_name", "ITOO Technologies");
+			if (!formData.get("subject")) {
+				formData.append("subject", "ITOO website enquiry");
+			}
+
 			try {
-				const response = await fetch("send-mail.php", {
+				const response = await fetch("https://api.web3forms.com/submit", {
 					method: "POST",
-					body: new FormData(form),
+					body: formData,
 					headers: { Accept: "application/json" },
 				});
 				let data = {};
@@ -769,9 +777,9 @@ window.addEventListener("DOMContentLoaded", () => {
 					data = {};
 				}
 
-				if (!response.ok || !data.ok) {
+				if (!response.ok || !data.success) {
 					throw new Error(
-						data.error || "Unable to send right now. Please try again."
+						data.message || data.error || "Unable to send right now. Please try again."
 					);
 				}
 
