@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * ITOO contact / careers form handler — Microsoft 365 SMTP + optional resume attachment.
+ * ITOO contact / careers form handler — proxies to Web3Forms (access key stays server-side).
  */
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 if (!empty($_POST['website'])) {
-  itoo_json(200, ['ok' => true]);
+  itoo_json(200, ['ok' => true, 'message' => 'Message sent successfully.']);
 }
 
 $configFile = __DIR__ . '/mail-config.php';
@@ -29,10 +29,9 @@ if (!is_file($configFile)) {
 }
 
 $config = require $configFile;
-foreach (['to', 'from_email', 'from_name', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass'] as $key) {
-  if (empty($config[$key]) || $config[$key] === 'PASTE_APP_PASSWORD_HERE') {
-    itoo_json(500, ['ok' => false, 'error' => 'Mail config incomplete.']);
-  }
+$accessKey = trim((string) ($config['web3forms_access_key'] ?? ''));
+if ($accessKey === '' || $accessKey === 'PASTE_WEB3FORMS_ACCESS_KEY_HERE') {
+  itoo_json(500, ['ok' => false, 'error' => 'Mail config incomplete.']);
 }
 
 function itoo_clean(string $value): string
@@ -42,7 +41,7 @@ function itoo_clean(string $value): string
   return trim($value);
 }
 
-$skip = ['website', 'submit'];
+$skip = ['website', 'submit', 'access_key', 'botcheck'];
 $fields = [];
 foreach ($_POST as $key => $value) {
   if (in_array($key, $skip, true)) {
@@ -66,25 +65,22 @@ $name = $fields['name']
 $enquiryType = $fields['enquiry_type'] ?? 'Website enquiry';
 $subjectLine = $fields['subject'] ?? '';
 $mailSubject = 'ITOO website: ' . ($subjectLine !== '' ? $subjectLine : $enquiryType);
+$fromName = itoo_clean((string) ($config['from_name'] ?? 'ITOO Technologies'));
 
-$bodyLines = [
-  'New enquiry from the ITOO Technologies website',
-  str_repeat('-', 48),
-  'Received: ' . gmdate('Y-m-d H:i:s') . ' UTC',
-  'Page: ' . itoo_clean($_SERVER['HTTP_REFERER'] ?? 'unknown'),
-  'IP: ' . itoo_clean($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
-  '',
-];
+$payload = $fields;
+$payload['access_key'] = $accessKey;
+$payload['from_name'] = $fromName;
+$payload['subject'] = $mailSubject;
+$payload['name'] = $name;
+$payload['email'] = $email;
+$payload['botcheck'] = '';
+$payload['page'] = itoo_clean($_SERVER['HTTP_REFERER'] ?? 'unknown');
 
-foreach ($fields as $key => $value) {
-  if ($value === '') {
-    continue;
-  }
-  $label = ucwords(str_replace('_', ' ', $key));
-  $bodyLines[] = $label . ': ' . $value;
-}
+$hasResume = false;
+$resumePath = null;
+$resumeFilename = null;
+$resumeMime = null;
 
-$attachment = null;
 if (!empty($_FILES['resume']) && is_array($_FILES['resume'])) {
   $file = $_FILES['resume'];
   if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -110,163 +106,78 @@ if (!empty($_FILES['resume']) && is_array($_FILES['resume'])) {
       itoo_json(400, ['ok' => false, 'error' => 'Invalid resume upload.']);
     }
 
-    $bytes = file_get_contents($tmp);
-    if ($bytes === false) {
-      itoo_json(400, ['ok' => false, 'error' => 'Could not read uploaded resume.']);
-    }
-
     $mimeMap = [
       'pdf' => 'application/pdf',
       'doc' => 'application/msword',
       'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
 
-    $attachment = [
-      'filename' => $originalName !== '' ? $originalName : ('resume.' . $ext),
-      'mime' => $mimeMap[$ext],
-      'content' => $bytes,
-    ];
-    $bodyLines[] = 'Resume: attached (' . $attachment['filename'] . ')';
+    $hasResume = true;
+    $resumePath = $tmp;
+    $resumeFilename = $originalName !== '' ? $originalName : ('resume.' . $ext);
+    $resumeMime = $mimeMap[$ext];
+    $payload['resume_note'] = 'Resume attached: ' . $resumeFilename;
   }
 }
 
-if (($fields['enquiry_type'] ?? '') === 'Careers Application' && $attachment === null) {
+if (($fields['enquiry_type'] ?? '') === 'Careers Application' && !$hasResume) {
   itoo_json(400, ['ok' => false, 'error' => 'Please attach your resume (PDF, DOC, or DOCX).']);
 }
 
-$body = implode("\r\n", $bodyLines);
+if (!function_exists('curl_init')) {
+  itoo_json(500, ['ok' => false, 'error' => 'Server cannot send mail (cURL missing).']);
+}
 
-try {
-  itoo_smtp_send($config, $mailSubject, $body, $email, $name, $attachment);
-} catch (Throwable $e) {
+$ch = curl_init('https://api.web3forms.com/submit');
+if ($ch === false) {
+  itoo_json(500, ['ok' => false, 'error' => 'Unable to send right now. Please try again.']);
+}
+
+if ($hasResume && $resumePath !== null) {
+  if (!class_exists('CURLFile')) {
+    itoo_json(500, ['ok' => false, 'error' => 'Resume upload is not supported on this server.']);
+  }
+  $payload['attachment'] = new CURLFile($resumePath, (string) $resumeMime, (string) $resumeFilename);
+}
+
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_POSTFIELDS => $payload,
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_TIMEOUT => 30,
+  CURLOPT_HTTPHEADER => [
+    'Accept: application/json',
+  ],
+]);
+
+$raw = curl_exec($ch);
+$errno = curl_errno($ch);
+$status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
+if ($errno !== 0 || $raw === false) {
   itoo_json(500, [
     'ok' => false,
     'error' => 'Unable to send right now. Please email info@itootechnologies.com.',
   ]);
 }
 
-itoo_json(200, ['ok' => true, 'message' => 'Message sent successfully.']);
-
-/**
- * @param array<string, mixed> $config
- * @param array{filename:string,mime:string,content:string}|null $attachment
- */
-function itoo_smtp_send(
-  array $config,
-  string $subject,
-  string $body,
-  string $replyEmail,
-  string $replyName,
-  ?array $attachment = null
-): void {
-  $host = (string) $config['smtp_host'];
-  $port = (int) $config['smtp_port'];
-  $user = (string) $config['smtp_user'];
-  $pass = (string) $config['smtp_pass'];
-  $to = (string) $config['to'];
-  $fromEmail = (string) $config['from_email'];
-  $fromName = (string) $config['from_name'];
-
-  $errno = 0;
-  $errstr = '';
-  $socket = @stream_socket_client(
-    "tcp://{$host}:{$port}",
-    $errno,
-    $errstr,
-    30,
-    STREAM_CLIENT_CONNECT
-  );
-
-  if (!$socket) {
-    throw new RuntimeException("SMTP connect failed: {$errstr}");
-  }
-
-  stream_set_timeout($socket, 30);
-
-  $read = static function () use ($socket): string {
-    $data = '';
-    while ($line = fgets($socket, 515)) {
-      $data .= $line;
-      if (isset($line[3]) && $line[3] === ' ') {
-        break;
-      }
-    }
-    return $data;
-  };
-
-  $expect = static function (string $response, string $code): void {
-    if (strpos($response, $code) !== 0) {
-      throw new RuntimeException('SMTP error: ' . trim($response));
-    }
-  };
-
-  $command = static function (string $cmd) use ($socket, $read): string {
-    fwrite($socket, $cmd . "\r\n");
-    return $read();
-  };
-
-  $expect($read(), '220');
-  $expect($command('EHLO itootechnologies.com'), '250');
-  $expect($command('STARTTLS'), '220');
-
-  $crypto = stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-  if ($crypto !== true) {
-    throw new RuntimeException('SMTP TLS negotiation failed');
-  }
-
-  $expect($command('EHLO itootechnologies.com'), '250');
-  $expect($command('AUTH LOGIN'), '334');
-  $expect($command(base64_encode($user)), '334');
-  $expect($command(base64_encode($pass)), '235');
-
-  $expect($command('MAIL FROM:<' . $fromEmail . '>'), '250');
-  $expect($command('RCPT TO:<' . $to . '>'), '250');
-  $expect($command('DATA'), '354');
-
-  $encodedFromName = sprintf('=?UTF-8?B?%s?=', base64_encode($fromName));
-  $encodedSubject = sprintf('=?UTF-8?B?%s?=', base64_encode($subject));
-  $encodedReplyName = sprintf('=?UTF-8?B?%s?=', base64_encode($replyName));
-
-  $headers = [
-    'Date: ' . date('r'),
-    'From: ' . $encodedFromName . ' <' . $fromEmail . '>',
-    'To: <' . $to . '>',
-    'Reply-To: ' . $encodedReplyName . ' <' . $replyEmail . '>',
-    'Subject: ' . $encodedSubject,
-    'MIME-Version: 1.0',
-    'X-Mailer: ITOO-Website',
-  ];
-
-  if ($attachment === null) {
-    $headers[] = 'Content-Type: text/plain; charset=UTF-8';
-    $headers[] = 'Content-Transfer-Encoding: 8bit';
-    $message = implode("\r\n", $headers) . "\r\n\r\n" . $body;
-  } else {
-    $boundary = 'itoo_' . bin2hex(random_bytes(12));
-    $safeName = str_replace(["\r", "\n", '"'], '', $attachment['filename']);
-    $headers[] = 'Content-Type: multipart/mixed; boundary="' . $boundary . '"';
-
-    $parts = [];
-    $parts[] = '--' . $boundary;
-    $parts[] = 'Content-Type: text/plain; charset=UTF-8';
-    $parts[] = 'Content-Transfer-Encoding: 8bit';
-    $parts[] = '';
-    $parts[] = $body;
-    $parts[] = '--' . $boundary;
-    $parts[] = 'Content-Type: ' . $attachment['mime'] . '; name="' . $safeName . '"';
-    $parts[] = 'Content-Transfer-Encoding: base64';
-    $parts[] = 'Content-Disposition: attachment; filename="' . $safeName . '"';
-    $parts[] = '';
-    $parts[] = chunk_split(base64_encode($attachment['content']));
-    $parts[] = '--' . $boundary . '--';
-    $parts[] = '';
-
-    $message = implode("\r\n", $headers) . "\r\n\r\n" . implode("\r\n", $parts);
-  }
-
-  // Dot-stuff lines beginning with "."
-  $message = preg_replace('/^\./m', '..', $message) ?? $message;
-  $expect($command($message . "\r\n."), '250');
-  $command('QUIT');
-  fclose($socket);
+$data = json_decode($raw, true);
+if (!is_array($data)) {
+  itoo_json(500, ['ok' => false, 'error' => 'Unable to send right now. Please try again.']);
 }
+
+$success = !empty($data['success']);
+if (!$success || $status >= 400) {
+  $error = (string) ($data['message'] ?? $data['error'] ?? 'Unable to send right now. Please try again.');
+  // Free Web3Forms plans reject file attachments — surface a clearer careers hint.
+  if ($hasResume && stripos($error, 'attach') !== false) {
+    $error = 'Resume attachments require a Web3Forms plan upgrade. Contact forms still work.';
+  }
+  itoo_json(400, ['ok' => false, 'error' => $error]);
+}
+
+itoo_json(200, [
+  'ok' => true,
+  'message' => (string) ($data['message'] ?? 'Message sent successfully.'),
+]);

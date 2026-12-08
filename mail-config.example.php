@@ -3,18 +3,15 @@
  * Copy this file to mail-config.php on the server and fill in values.
  * Never commit mail-config.php (it is gitignored).
  *
- * Microsoft 365 setup:
- * 1. Create an app password for info@itootechnologies.com
- *    (Microsoft 365 Admin / Security → MFA → App passwords)
- * 2. Paste it below as smtp_pass
+ * Web3Forms setup:
+ * 1. Create an access key at https://web3forms.com (use info@itootechnologies.com)
+ * 2. Paste it below as web3forms_access_key
  * 3. Upload mail-config.php + send-mail.php to public_html
+ *
+ * Note: Resume attachments on Careers usually need a paid Web3Forms plan.
  */
 return [
-  'to'         => 'info@itootechnologies.com',
-  'from_email' => 'info@itootechnologies.com',
-  'from_name'  => 'ITOO Website',
-  'smtp_host'  => 'smtp.office365.com',
-  'smtp_port'  => 587,
-  'smtp_user'  => 'info@itootechnologies.com',
-  'smtp_pass'  => 'PASTE_APP_PASSWORD_HERE',
+  'web3forms_access_key' => 'PASTE_WEB3FORMS_ACCESS_KEY_HERE',
+  'from_name' => 'ITOO Technologies',
+  'to' => 'info@itootechnologies.com',
 ];
